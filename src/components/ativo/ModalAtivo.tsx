@@ -1,5 +1,6 @@
 import Modal from "@/components/ui/Modal";
 import type { Ativo } from "@/lib/types/ativo";
+import type { Noticia } from "@/lib/types/noticia";
 import PontosPositivos from "./PontosPositivos";
 import PontosAtencao from "./PontosAtencao";
 
@@ -13,11 +14,14 @@ const CORES_STATUS: Record<string, string> = {
 interface ModalAtivoProps {
   ativo: Ativo | null;
   valorTotalCarteira: number;
+  noticias: Noticia[];
   onFechar: () => void;
 }
 
-export default function ModalAtivo({ ativo, valorTotalCarteira, onFechar }: ModalAtivoProps) {
+export default function ModalAtivo({ ativo, valorTotalCarteira, noticias, onFechar }: ModalAtivoProps) {
   if (!ativo) return null;
+
+  const noticiasDoAtivo = noticias.filter((n) => n.ticker === ativo.ticker).slice(0, 2);
 
   return (
     <Modal
@@ -56,8 +60,9 @@ export default function ModalAtivo({ ativo, valorTotalCarteira, onFechar }: Moda
       <div className="rounded-xl bg-zinc-950 border border-zinc-800 p-4">
         <div className="font-bold text-sm">Notícias & Alertas</div>
         <div className="text-xs text-zinc-400 mt-2">
-          Radar de notícias ainda não conectado nesta etapa — entra junto com a integração de dados
-          reais.
+          {noticiasDoAtivo.length > 0
+            ? noticiasDoAtivo.map((n) => n.titulo).join(" • ")
+            : "Nenhum alerta crítico no radar"}
         </div>
       </div>
 

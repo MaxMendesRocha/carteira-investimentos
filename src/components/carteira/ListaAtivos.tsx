@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { listarAtivosPorCarteira } from "@/lib/services/carteiraService";
+import { listarNoticias } from "@/lib/services/newsService";
 import type { Ativo } from "@/lib/types/ativo";
+import type { Noticia } from "@/lib/types/noticia";
 import { patrimonioTotal } from "@/lib/utils/agregacoes";
 import CardAtivo from "./CardAtivo";
 import ModalAtivo from "@/components/ativo/ModalAtivo";
@@ -13,15 +15,19 @@ interface ListaAtivosProps {
 
 export default function ListaAtivos({ carteiraId }: ListaAtivosProps) {
   const [ativos, setAtivos] = useState<Ativo[]>([]);
+  const [noticias, setNoticias] = useState<Noticia[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [ativoSelecionado, setAtivoSelecionado] = useState<Ativo | null>(null);
 
   useEffect(() => {
     setCarregando(true);
-    listarAtivosPorCarteira(carteiraId).then((dados) => {
-      setAtivos(dados);
-      setCarregando(false);
-    });
+    Promise.all([listarAtivosPorCarteira(carteiraId), listarNoticias()]).then(
+      ([dadosAtivos, dadosNoticias]) => {
+        setAtivos(dadosAtivos);
+        setNoticias(dadosNoticias);
+        setCarregando(false);
+      }
+    );
   }, [carteiraId]);
 
   if (carregando) {
@@ -51,6 +57,7 @@ export default function ListaAtivos({ carteiraId }: ListaAtivosProps) {
       <ModalAtivo
         ativo={ativoSelecionado}
         valorTotalCarteira={patrimonioTotal(ativos)}
+        noticias={noticias}
         onFechar={() => setAtivoSelecionado(null)}
       />
     </>

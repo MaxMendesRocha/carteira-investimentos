@@ -32,8 +32,8 @@ export default function GraficoClasse() {
             ))}
           </Pie>
           <Tooltip
-            formatter={(value: number) =>
-              value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
+            formatter={(value) =>
+              Number(value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
             }
           />
           <Legend />
